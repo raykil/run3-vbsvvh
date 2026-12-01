@@ -206,7 +206,19 @@ RNode LeptonSelections(RNode df_)
            .Define("_muonSel_eta", "muon_eta");
     df = df.Define("_electronSel_pt",     "electron_pt[electron_isLoose]")
            .Define("_electronSel_eta",    "electron_eta[electron_isLoose]")
-           .Define("_electronSel_SC_eta", "electron_SC_eta[electron_isLoose]");
+           .Define("_electronSel_SC_eta", "electron_SC_eta[electron_isLoose]")
+           // True for every entry by construction. Lets applyElectronIDScaleFactors reuse the
+           // per-electron machinery of applyElectronMixedIDScaleFactors for the single-WP case.
+           .Define("_electronSel_isLoose", "electron_isLoose[electron_isLoose]");
+    // The FULL veto-electron collection, plus a per-electron loose flag. The _electronSel_*
+    // columns above are its loose subset and are left untouched, so channels using them are
+    // unaffected. These are for channels that keep veto-but-not-loose electrons as analysis
+    // objects: such electrons are absent from the loose subset and would otherwise receive no
+    // reco or ID scale factor at all. See applyElectronMixedIDScaleFactors, which assigns the
+    // working point per electron.
+    df = df.Define("_electronSelAll_pt",      "electron_pt")
+           .Define("_electronSelAll_SC_eta",  "electron_SC_eta")
+           .Define("_electronSelAll_isLoose", "electron_isLoose");
     // Counter for these selection level leptons
     df = df.Define("nLep_Sel", "nMuon_Loose + nElectron_Loose");
 
@@ -327,6 +339,11 @@ RNode AK8JetsSelection(RNode df_, bool isData, const std::string &channel)
     // for AK8 and is not stacked on top of it. Defined before applyObjectMaskNewAffix so the
     // masked fatjet_massGloParT3 alias is created with the rest of the collection.
     df = df.Define("FatJet_massGloParT3", "FatJet_globalParT3_massCorrX2p * _FatJet_rawmass");
+    // GloParT JMS/JMR (MC, every fat jet, see corrections.h), at the nominal FatJet_pt. Also defines
+    // FatJet_massGloParT3_uncorr and the _jmsUp/_jmsDown/_jmrUp/_jmrDown variations, here so they get
+    // fatjet_ aliases too (they do not change the good-fat-jet mask).
+    if (!isData)
+        df = applyJetMassCorrections("FatJet_massGloParT3", "FatJet_pt", df);
 
     // GloParT tagging discriminants, built from the raw score outputs as signal / (signal + QCD):
     //   Hbb = Xbb / (Xbb + QCD)
@@ -453,7 +470,8 @@ RNode runPreselection(RNode df_, std::string channel, bool noCut, bool isData, s
     });
     df = applyElectronWorkingPointSFs(df, isData, {
         "_weight_electron_reco_looseid",
-        "_weight_electron_reco_tightid"
+        "_weight_electron_reco_tightid",
+        "_weight_electron_recoall_mixedid"   // reco over the full collection + mixed loose/veto ID
     });
 
 
