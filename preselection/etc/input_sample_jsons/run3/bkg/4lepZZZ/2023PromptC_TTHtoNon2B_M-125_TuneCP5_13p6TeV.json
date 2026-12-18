@@ -1,0 +1,24 @@
+{
+    "samples": {
+        "TTHtoNon2B_M-125_TuneCP5_13p6TeV_powheg-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM": {
+            "trees": [
+                "Events"
+            ],
+            "files": [
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/TTHtoNon2B_M-125_TuneCP5_13p6TeV_powheg-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_1.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/TTHtoNon2B_M-125_TuneCP5_13p6TeV_powheg-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_2.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/TTHtoNon2B_M-125_TuneCP5_13p6TeV_powheg-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_3.root"
+            ],
+            "metadata": {
+                "kind": "bkg",
+                "year": "2023PromptC",
+                "xsec": 0.2412,
+                "lumi": 17.794,
+                "shortname": "TTHtoNon2B_M-125_TuneCP5_13p6TeV",
+                "do_ewk_corr": 0,
+                "local_prefix": "/cmsuf/data/store/user/phchang/skim/",
+                "sumw": 6824277.8049220005
+            }
+        }
+    }
+}

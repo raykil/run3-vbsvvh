@@ -147,35 +147,28 @@ DS_DICT_0lep0FJ = {
         },
     },
     "2023" : {
+        # Checked against the 2023 v14 JetMET skims (C v1-v4, D). The 2022 DeepCSV,
+        # QuadPFJet98 and PFBTagParticleNet_2BTagSum paths no longer exist in 2023 and are
+        # dropped. Paths that exist only in part of the year read as false elsewhere.
         "ds_prio_lst" : None,
         "ds_trg_dict" : {
             "JetMET" : [
-                "HLT_QuadPFJet103_88_75_15_DoublePFBTagDeepCSV_1p3_7p7_VBF1",
+                # VBF, DeepJet (whole year)
                 "HLT_QuadPFJet103_88_75_15_DoublePFBTagDeepJet_1p3_7p7_VBF1",
-                "HLT_QuadPFJet103_88_75_15_PFBTagDeepCSV_1p3_VBF2",
                 "HLT_QuadPFJet103_88_75_15_PFBTagDeepJet_1p3_VBF2",
-                "HLT_QuadPFJet105_88_76_15_DoublePFBTagDeepCSV_1p3_7p7_VBF1",
                 "HLT_QuadPFJet105_88_76_15_DoublePFBTagDeepJet_1p3_7p7_VBF1",
-                "HLT_QuadPFJet105_88_76_15_PFBTagDeepCSV_1p3_VBF2",
                 "HLT_QuadPFJet105_88_76_15_PFBTagDeepJet_1p3_VBF2",
-                "HLT_QuadPFJet111_90_80_15_DoublePFBTagDeepCSV_1p3_7p7_VBF1",
                 "HLT_QuadPFJet111_90_80_15_DoublePFBTagDeepJet_1p3_7p7_VBF1",
-                "HLT_QuadPFJet111_90_80_15_PFBTagDeepCSV_1p3_VBF2",
                 "HLT_QuadPFJet111_90_80_15_PFBTagDeepJet_1p3_VBF2",
-                "HLT_QuadPFJet70_50_40_30_PFBTagParticleNet_2BTagSum0p65",
-                "HLT_QuadPFJet70_50_40_35_PFBTagParticleNet_2BTagSum0p65",
-                "HLT_QuadPFJet70_50_45_35_PFBTagParticleNet_2BTagSum0p65",
-                "HLT_QuadPFJet98_83_71_15_DoublePFBTagDeepCSV_1p3_7p7_VBF1",
-                "HLT_QuadPFJet98_83_71_15_DoublePFBTagDeepJet_1p3_7p7_VBF1",
-                "HLT_QuadPFJet98_83_71_15_PFBTagDeepCSV_1p3_VBF2",
-                "HLT_QuadPFJet98_83_71_15_PFBTagDeepJet_1p3_VBF2",
 
-                "HLT_PFHT400_SixPFJet32_DoublePFBTagDeepCSV_2p94",
+                # four jets + two b tags (HH->4b): C v1-v2, then the PFHT280 path from C v3
+                "HLT_QuadPFJet70_50_40_35_PNet2BTagMean0p65",
+                "HLT_QuadPFJet70_50_45_35_PNet2BTagMean0p65",
+                "HLT_PFHT280_QuadPFJet30_PNet2BTagMean0p55",
+
+                # six jets: DeepJet in C, PNet in D
                 "HLT_PFHT400_SixPFJet32_DoublePFBTagDeepJet_2p94",
-
-                #single btag
-                # "HLT_PFHT450_SixPFJet36_PFBTagDeepCSV_1p59",
-                # "HLT_PFHT450_SixPFJet36_PFBTagDeepJet_1p59",
+                "HLT_PFHT400_SixPFJet32_PNet2BTagMean0p50",
             ],
         },
     },
@@ -274,6 +267,8 @@ DS_DICT_0lep1FJ = {
         "ds_prio_lst" : None,
         "ds_trg_dict" : {
             "JetMET" : [
+                # the bb-tagged AK8 path is ParticleNetBB0p35 in C v1-v2, PNetBB0p06 from C v3
+                "HLT_AK8PFJet250_SoftDropMass40_PFAK8ParticleNetBB0p35",
                 "HLT_AK8PFJet250_SoftDropMass40_PNetBB0p06",
                 "HLT_AK8PFJet425_SoftDropMass40",
             ],
@@ -513,6 +508,58 @@ DS_DICT_MULTILEP = {
             "EGamma" : [
                 "HLT_Ele32_WPTight_Gsf",
                 "HLT_Ele35_WPTight_Gsf",
+                "HLT_Ele23_Ele12_CaloIdL_TrackIdL_IsoVL",
+                "HLT_DoubleEle25_CaloIdL_MW",
+            ],
+        },
+    },
+    # 2022/2023: the 2024 menu. Run 3 has a single Muon PD (2022C also has SingleMuon, which
+    # the sample jsons label Muon); every path below is stored in the v14 skims for all four eras.
+    "2022" : {
+        "ds_prio_lst" : ["Muon", "MuonEG", "EGamma"],
+        "ds_trg_dict" : {
+            "Muon" : [
+                "HLT_IsoMu24",
+                "HLT_Mu17_TrkIsoVVL_Mu8_TrkIsoVVL_DZ_Mass3p8",
+                "HLT_TripleMu_10_5_5_DZ",
+                "HLT_TripleMu_12_10_5",
+            ],
+            "MuonEG" : [
+                # From ZZ Run 3 CMS AN-25-159
+                "HLT_Mu23_TrkIsoVVL_Ele12_CaloIdL_TrackIdL_IsoVL",
+                "HLT_Mu23_TrkIsoVVL_Ele12_CaloIdL_TrackIdL_IsoVL_DZ",
+                "HLT_Mu8_TrkIsoVVL_Ele23_CaloIdL_TrackIdL_IsoVL_DZ",
+                "HLT_Mu12_TrkIsoVVL_Ele23_CaloIdL_TrackIdL_IsoVL_DZ",
+                "HLT_DiMu9_Ele9_CaloIdL_TrackIdL_DZ",
+                "HLT_Mu8_DiEle12_CaloIdL_TrackIdL_DZ",
+            ],
+            "EGamma" : [
+                "HLT_Ele30_WPTight_Gsf",
+                "HLT_Ele23_Ele12_CaloIdL_TrackIdL_IsoVL",
+                "HLT_DoubleEle25_CaloIdL_MW",
+            ],
+        },
+    },
+    "2023" : {
+        "ds_prio_lst" : ["Muon", "MuonEG", "EGamma"],
+        "ds_trg_dict" : {
+            "Muon" : [
+                "HLT_IsoMu24",
+                "HLT_Mu17_TrkIsoVVL_Mu8_TrkIsoVVL_DZ_Mass3p8",
+                "HLT_TripleMu_10_5_5_DZ",
+                "HLT_TripleMu_12_10_5",
+            ],
+            "MuonEG" : [
+                # From ZZ Run 3 CMS AN-25-159
+                "HLT_Mu23_TrkIsoVVL_Ele12_CaloIdL_TrackIdL_IsoVL",
+                "HLT_Mu23_TrkIsoVVL_Ele12_CaloIdL_TrackIdL_IsoVL_DZ",
+                "HLT_Mu8_TrkIsoVVL_Ele23_CaloIdL_TrackIdL_IsoVL_DZ",
+                "HLT_Mu12_TrkIsoVVL_Ele23_CaloIdL_TrackIdL_IsoVL_DZ",
+                "HLT_DiMu9_Ele9_CaloIdL_TrackIdL_DZ",
+                "HLT_Mu8_DiEle12_CaloIdL_TrackIdL_DZ",
+            ],
+            "EGamma" : [
+                "HLT_Ele30_WPTight_Gsf",
                 "HLT_Ele23_Ele12_CaloIdL_TrackIdL_IsoVL",
                 "HLT_DoubleEle25_CaloIdL_MW",
             ],

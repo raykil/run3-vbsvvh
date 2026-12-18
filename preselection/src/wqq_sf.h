@@ -38,6 +38,10 @@ jet, and every jet in data, gets 1. The SFs are evaluated at the nominal FatJet_
 and are the same in every JES/JER variation. up/down shift the SFs of every WP of a
 set together.
 
+2022/2023 have no Wqq SF payload yet: their true W jets also get 1, with up/down equal
+to the nominal (so no Wqq uncertainty), and a one-time warning is printed. Any other
+era without a payload is an error.
+
 Payloads: corrections/scalefactors/WqqSF/Wqq_SF_<year>.json (make_wqq_sf_jsons.py),
 corrections Wqq_SF (WP, pt, eta, systematic) and Wqq_eff_MC (WP, pt).
 */

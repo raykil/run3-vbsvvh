@@ -1,0 +1,28 @@
+{
+    "samples": {
+        "EGamma_Run2022G-22Sep2023-v2_NANOAOD": {
+            "trees": [
+                "Events"
+            ],
+            "files": [
+                "VBSVVH_skim_v54/Run3_Data_v12_v54_4LepExtra/EGamma_Run2022G-22Sep2023-v2_NANOAOD/output_1.root",
+                "VBSVVH_skim_v54/Run3_Data_v12_v54_4LepExtra/EGamma_Run2022G-22Sep2023-v2_NANOAOD/output_2.root",
+                "VBSVVH_skim_v54/Run3_Data_v12_v54_4LepExtra/EGamma_Run2022G-22Sep2023-v2_NANOAOD/output_3.root",
+                "VBSVVH_skim_v54/Run3_Data_v12_v54_4LepExtra/EGamma_Run2022G-22Sep2023-v2_NANOAOD/output_4.root",
+                "VBSVVH_skim_v54/Run3_Data_v12_v54_4LepExtra/EGamma_Run2022G-22Sep2023-v2_NANOAOD/output_5.root",
+                "VBSVVH_skim_v54/Run3_Data_v12_v54_4LepExtra/EGamma_Run2022G-22Sep2023-v2_NANOAOD/output_6.root",
+                "VBSVVH_skim_v54/Run3_Data_v12_v54_4LepExtra/EGamma_Run2022G-22Sep2023-v2_NANOAOD/output_7.root"
+            ],
+            "metadata": {
+                "kind": "data",
+                "year": "2022Re-recoE+PromptFG",
+                "xsec": 1.0,
+                "lumi": 26.6717,
+                "shortname": "EGamma",
+                "do_ewk_corr": 0,
+                "local_prefix": "/cmsuf/data/store/user/phchang/skim/",
+                "sumw": 0.0
+            }
+        }
+    }
+}

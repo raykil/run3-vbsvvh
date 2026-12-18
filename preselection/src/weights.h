@@ -365,7 +365,8 @@ const std::unordered_map<std::string, std::string> electronTriggerScaleFactors_y
 // NOTE: eta_col/pt_col default to the existing loose-subset columns, so every current call
 // site is unchanged. The mixed-WP path passes the full-collection columns instead.
 RNode applyElectronRecoScaleFactors(std::unordered_map<std::string, correction::CorrectionSet> cset_electron, RNode df, std::string output_name = "_weight_electron_reco",
-                                    std::string eta_col = "_electronSel_SC_eta", std::string pt_col = "_electronSel_pt");
+                                    std::string eta_col = "_electronSel_SC_eta", std::string pt_col = "_electronSel_pt",
+                                    std::string phi_col = "_electronSel_phi");
 RNode applyElectronIDScaleFactors(std::unordered_map<std::string, correction::CorrectionSet> cset_electron, ElectronIDConfig config, std::string output_name, RNode df);
 // Per-electron working point: electrons passing the tighter ID get config_pass's WP, the
 // rest get config_fail's. The columns are named explicitly rather than defaulted, because
@@ -375,7 +376,8 @@ RNode applyElectronIDScaleFactors(std::unordered_map<std::string, correction::Co
 RNode applyElectronMixedIDScaleFactors(std::unordered_map<std::string, correction::CorrectionSet> cset_electron,
                                        ElectronIDConfig config_pass, ElectronIDConfig config_fail,
                                        std::string output_name, RNode df,
-                                       std::string eta_col, std::string pt_col, std::string isPass_col);
+                                       std::string eta_col, std::string pt_col, std::string phi_col,
+                                       std::string isPass_col);
 RNode combineElectronScaleFactorWeightsByKey(RNode df, std::string output_name, std::vector<std::string> input_keys);
 RNode applyElectronWorkingPointSFs(RNode df, bool isData, std::vector<std::string> wp_keys);
 
@@ -413,6 +415,10 @@ const std::unordered_map<std::string, std::string> bTaggingScaleFactors_HF_corrn
     {"2016postVFP", "UParTAK4_comb"},
     {"2017", "UParTAK4_comb"},
     {"2018", "UParTAK4_comb"},
+    {"2022Re-recoBCD", "particleNet_comb"},
+    {"2022Re-recoE+PromptFG", "particleNet_comb"},
+    {"2023PromptC", "particleNet_comb"},
+    {"2023PromptD", "particleNet_comb"},
     {"2024Prompt", "UParTAK4_comb"},
     {"2025", "UParTAK4_comb"}
 };
@@ -422,6 +428,10 @@ const std::unordered_map<std::string, std::string> bTaggingScaleFactors_LF_corrn
     {"2016postVFP", "UParTAK4_light"},
     {"2017", "UParTAK4_light"},
     {"2018", "UParTAK4_light"},
+    {"2022Re-recoBCD", "particleNet_light"},
+    {"2022Re-recoE+PromptFG", "particleNet_light"},
+    {"2023PromptC", "particleNet_light"},
+    {"2023PromptD", "particleNet_light"},
     {"2024Prompt", "UParTAK4_light"},
     {"2025", "UParTAK4_light"}
 };

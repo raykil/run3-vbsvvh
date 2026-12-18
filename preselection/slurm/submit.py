@@ -31,7 +31,8 @@ DEFAULT_NCPUS = 4
 DEFAULT_MEMORY = "8gb"
 DEFAULT_PARTITION = "hpg-default"
 DEFAULT_TIME = "04:00:00"
-SUPPORTED_BTAG_EFF_YEARS = {"2016preVFP", "2016postVFP", "2017", "2018", "2024Prompt"}
+SUPPORTED_BTAG_EFF_YEARS = {"2016preVFP", "2016postVFP", "2017", "2018", "2022Re-recoBCD",
+                            "2022Re-recoE+PromptFG", "2023PromptC", "2023PromptD", "2024Prompt"}
 
 
 # ============================================================================
@@ -170,6 +171,8 @@ Examples:
                         help="Run SPANet inference (--spanet_infer flag)")
     parser.add_argument("--store-hlt", "--store_hlt", dest="store_hlt", action="store_true",
                         help="Store HLT trigger branches in output")
+    parser.add_argument("--lhe", action="store_true",
+                        help="Store LHEPart pdgId/pt/eta/phi/mass for signal MC (--lhe flag)")
     parser.add_argument("--btag-eff", action="store_true",
                         help="Write raw selected-AK4 b-tag efficiency histograms (--btag_eff flag)")
     parser.add_argument("--year",
@@ -250,6 +253,8 @@ def generate_slurm_script(task_dir: Path, job_dir: Path, job_name: str,
         extra_flags += " --spanet_infer"
     if args.store_hlt:
         extra_flags += " --store_hlt"
+    if args.lhe:
+        extra_flags += " --lhe"
     if args.systs:
         extra_flags += " --systs"
     if args.btag_eff:
@@ -311,6 +316,8 @@ def generate_array_sbatch(task_dir: Path, job_entries: List[dict],
         extra_flags += " --spanet_infer"
     if args.store_hlt:
         extra_flags += " --store_hlt"
+    if args.lhe:
+        extra_flags += " --lhe"
     if args.systs:
         extra_flags += " --systs"
     if args.btag_eff:
@@ -371,7 +378,7 @@ def create_tarball(preselection_dir: Path) -> Path:
     spanet_run3_dir = "spanet/v2/"
     # Items to include in tarball (from preselection dir)
     preselection_items = [
-        "Makefile", "src", "include", "corrections", "bdt", "applybtag.yaml", "applywqqsf.yaml",
+        "Makefile", "src", "include", "corrections", "bdt", "applybtag.yaml", "applywqqsf.yaml", "applyxbbsf.yaml",
         spanet_run2_dir, spanet_run3_dir
     ]
 

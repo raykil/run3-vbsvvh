@@ -28,7 +28,7 @@ python3 make_wqq_sf_jsons.py --eff Wqq_effMC_correctionlib_etainclusive.json
 
 - `Wqq_SF_correctionlib_etainclusive.json`, correction `particleNet_Wqq_SF` (named for historical reasons; the tagger is GloParT-3). Inputs: `era` (string), `WP` (string), `eta` (real, unused: inclusive in |eta| < 2.5), `pt` (real), `systematic` (`nom`/`up`/`down`, absolute SF values).
 - `Wqq_effMC_correctionlib_etainclusive.json`, correction `particleNet_Wqq_effMC`. Inputs: `era`, `WP`, `eta`, `pt`. Pre-fit tp2 yield pass / (pass + fail) from the same fits as the SFs; no uncertainty.
-- Eras: `2016preVFP`, `2016postVFP`, `2017`, `2018`, `2024`, `2025`, and `r2comb` (combined Run 2 fit). No 2022/2023 yet.
+- Eras: `2016preVFP`, `2016postVFP`, `2017`, `2018`, `2024`, `2025`, and `r2comb` (combined Run 2 fit). No 2022/2023 yet; until then the preselection sets the 2022/2023 Wqq SFs and their variations to 1, with a warning.
 - WPs: `0.40`, `0.60`, `0.78`, `0.90`, `0.96`, `0.98`, all from the same fits.
 - pT bins: [250, 300), [300, 400), [400, 800) GeV, clamped outside. The fit uses exactly these bins.
 

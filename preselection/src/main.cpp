@@ -35,6 +35,7 @@ struct MyArgs : public argparse::Args {
     bool &makeSpanetTrainingdata = flag("spanet_training", "Only make training data for SPANet").set_default(false);
     bool &runSPANetInference     = flag("spanet_infer", "Run SPANet inference").set_default(false);
     bool &storeHLT = flag("store_hlt", "Store HLT trigger branches in output").set_default(false);
+    bool &storeLHE = flag("lhe", "Store LHEPart pdgId/pt/eta/phi/mass in output (signal MC only)").set_default(false);
     bool &cutflow = flag("cutflow", "Print cutflow").set_default(false);
     bool &makeBTagEfficiencies = flag("btag_eff", "Write selected-AK4 b-tag efficiency histograms (MC only)").set_default(false);
     bool &skipBTagScaleFactors = flag("skip_btag_sf,skip-btag-sf", "Skip b-tag SF application (normally enabled)").set_default(false);
@@ -126,20 +127,9 @@ int main(int argc, char** argv) {
         std::find(channels.begin(), channels.end(), args.ana) != channels.end()
         ? bTagScaleFactorsEnabled(args.ana) : false;
 
-    // UParTAK4 has no matching fixed-WP calibration for the NanoAODv12
-    // 2022/2023 eras.  Do not derive efficiencies from the unrelated 2024
-    // thresholds used by the legacy selection configuration.
     std::optional<BTagEfficiencyMetadata> btag_efficiency_metadata;
     if (args.makeBTagEfficiencies) {
         btag_efficiency_metadata = getSingleSampleBTagEfficiencyMetadata(input_spec);
-        const auto &year = btag_efficiency_metadata->year;
-        if (year == "2022Re-recoBCD" || year == "2022Re-recoE+PromptFG" ||
-            year == "2023PromptC" || year == "2023PromptD") {
-            throw std::runtime_error(
-                "--btag_eff is not supported for " + year +
-                ": UParTAK4 fixed-WP thresholds/SFs are unavailable for NanoAODv12. "
-                "Use a supported tagger with a matched implementation, or run 2024/2025 production.");
-        }
     }
 
     // Create output only after validating the requested b-tag workflow.
@@ -293,7 +283,7 @@ int main(int argc, char** argv) {
         return 0; // Exit after saving training data
     }
 
-    saveSnapshot(df, output_dir, output_file, isSignal, args.dumpInput, args.storeHLT);
+    saveSnapshot(df, output_dir, output_file, isSignal, args.dumpInput, args.storeHLT, args.storeLHE);
     Cutflow::Print();
     printBTagDiagnostics();
 

@@ -3,11 +3,14 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <map>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 
@@ -21,6 +24,9 @@ namespace {
 constexpr const char *kConfigPath = "applywqqsf.yaml";
 constexpr const char *kPayloadDir = "corrections/scalefactors/WqqSF/";
 const std::array<std::string, 6> kYears = {"2016preVFP", "2016postVFP", "2017", "2018", "2024Prompt", "2025"};
+// Eras with no Wqq SF measurement yet, which get SFs of 1 instead of an error.
+const std::set<std::string> kYearsWithoutPayload = {"2022Re-recoBCD", "2022Re-recoE+PromptFG", "2023PromptC",
+                                                    "2023PromptD"};
 const std::array<std::string, 3> kSystematics = {"nom", "up", "down"};
 constexpr double kDenominatorEpsilon = 1.e-8;
 // Probe pt for checking at graph construction that every requested WP is in range.
@@ -218,8 +224,17 @@ RNode applyWqqScaleFactors(RNode df, const std::string &channel, bool isData) {
         const auto entry = payloads->find(year);
         for (std::size_t jet = 0; jet < pt.size(); ++jet) {
             if (!isTrueW(gen_match[jet])) continue;
-            if (entry == payloads->end())
-                throw std::runtime_error("No Wqq SF payload Wqq_SF_" + year + ".json for a true W jet");
+            if (entry == payloads->end()) {
+                // 2022/2023 have no Wqq SF measurement yet: leave the SFs at 1 (variations
+                // equal the nominal) so these eras stay runnable. Any other era still throws.
+                if (!kYearsWithoutPayload.count(year))
+                    throw std::runtime_error("No Wqq SF payload Wqq_SF_" + year + ".json for a true W jet");
+                static std::atomic_flag warned = ATOMIC_FLAG_INIT;
+                if (!warned.test_and_set())
+                    std::cout << "Warning: no Wqq SF payload for " << year << " in " << kPayloadDir
+                              << "; Wqq SFs and their variations are set to 1 for true W jets." << std::endl;
+                continue;
+            }
             const auto &payload = entry->second;
             const double jet_pt = pt[jet], jet_eta = eta[jet];
 

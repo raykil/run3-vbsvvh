@@ -1,0 +1,38 @@
+{
+    "samples": {
+        "DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM": {
+            "trees": [
+                "Events"
+            ],
+            "files": [
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_1.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_10.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_11.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_12.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_13.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_14.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_15.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_16.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_17.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_2.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_3.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_4.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_5.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_6.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_7.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_8.root",
+                "VBSVVH_skim_v54/Run3_Bkg_v12_v54_4LepExtra/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8_Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2_NANOAODSIM/output_9.root"
+            ],
+            "metadata": {
+                "kind": "bkg",
+                "year": "2023PromptC",
+                "xsec": 6688.0,
+                "lumi": 17.794,
+                "shortname": "DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV",
+                "do_ewk_corr": 0,
+                "local_prefix": "/cmsuf/data/store/user/phchang/skim/",
+                "sumw": 3565935319099.1875
+            }
+        }
+    }
+}

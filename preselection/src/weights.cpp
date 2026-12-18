@@ -24,10 +24,10 @@ std::atomic<unsigned long long> g_btag_invalid_probability{0};
 std::mutex g_btag_diagnostic_mutex;
 std::map<std::string, unsigned long long> g_btag_failure_details;
 
-constexpr std::array<std::string_view, 30> kBTagHFSources = {
+constexpr std::array<std::string_view, 31> kBTagHFSources = {
     "correlated", "uncorrelated", "statistic", "pileup", "isrdef", "fsrdef",
     "muf", "mur", "pdf", "as", "pdfas", "ttbar", "jes", "jer", "type3",
-    "bfragmentation", "bdecays", "topmass", "hdamp",
+    "bfragmentation", "bdecays", "topmass", "hdamp", "colorreconnection",
     "jesRegrouped_Absolute", "jesRegrouped_Absolute_2024",
     "jesRegrouped_BBEC1", "jesRegrouped_BBEC1_2024",
     "jesRegrouped_EC2", "jesRegrouped_EC2_2024",
@@ -44,6 +44,15 @@ const std::map<std::string, std::set<std::string>> kBTagHFAvailableSources = {
               "muf", "mur", "pdf", "as", "ttbar"}},
     {"2018", {"correlated", "uncorrelated", "statistic", "pileup", "isrdef", "fsrdef",
               "muf", "mur", "pdf", "as", "ttbar"}},
+    // The 2022/2023 particleNet payloads have total JES; only 2022 has bfragmentation.
+    {"2022Re-recoBCD", {"correlated", "uncorrelated", "statistic", "pileup", "pdf", "jes", "jer",
+                         "type3", "bfragmentation", "topmass", "hdamp", "colorreconnection"}},
+    {"2022Re-recoE+PromptFG", {"correlated", "uncorrelated", "statistic", "pileup", "pdf", "jes", "jer",
+                                "type3", "bfragmentation", "topmass", "hdamp", "colorreconnection"}},
+    {"2023PromptC", {"correlated", "uncorrelated", "statistic", "pileup", "pdf", "jes", "jer",
+                      "type3", "topmass", "hdamp", "colorreconnection"}},
+    {"2023PromptD", {"correlated", "uncorrelated", "statistic", "pileup", "pdf", "jes", "jer",
+                      "type3", "topmass", "hdamp", "colorreconnection"}},
     // The 2024 payload labels topmass as mass and its regrouped JES sources as
     // jes_<source> (see kBTagJES2025Mapping).
     {"2024Prompt", {"correlated", "uncorrelated", "statistic", "pileup", "isrdef", "fsrdef",
@@ -325,7 +334,7 @@ BTagFamilyConfig loadBTagFamilyConfig(const std::string &path) {
 const BTagFamilyConfig &bTagFamilyConfig(const std::string &year) {
     static const BTagFamilyConfig config = loadBTagFamilyConfig(kBTagFamilyConfig);
     if (year == "2016preVFP" || year == "2016postVFP" || year == "2017" ||
-        year == "2018" || year == "2024Prompt") return config;
+        year == "2018" || year == "2024Prompt" || bTagUsesParticleNet(year)) return config;
     throw std::runtime_error("No b-tag efficiency YAML is configured for unsupported year " + year);
 }
 
@@ -715,9 +724,22 @@ static std::string egmYearKey(const std::string& year) {
 }
 
 
+// The 2023 EGM Electron-ID-SF payloads (Summer23, Summer23BPix) are binned in the electron
+// phi as well (inputs: year, ValType, WorkingPoint, SC eta, pt, phi), for the BPix hole; the
+// other eras stop at pt. Pass phi only where the payload asks for it -- correctionlib throws
+// "Insufficient inputs" otherwise.
+static double evalElectronSF(const correction::Correction::Ref& sf, const std::string& egm_year,
+                             const std::string& val_type, const std::string& working_point,
+                             float eta, float pt, float phi) {
+    if (sf->inputs().size() > 5)
+        return sf->evaluate({egm_year, val_type, working_point, (double)eta, (double)pt, (double)phi});
+    return sf->evaluate({egm_year, val_type, working_point, (double)eta, (double)pt});
+}
+
+
 RNode applyElectronRecoScaleFactors(std::unordered_map<std::string, correction::CorrectionSet> cset_electron, RNode df, std::string output_name,
-                                    std::string eta_col, std::string pt_col) {
-    auto eval_correction = [cset_electron] (std::string year, const RVec<float> eta, const RVec<float> pt) {
+                                    std::string eta_col, std::string pt_col, std::string phi_col) {
+    auto eval_correction = [cset_electron] (std::string year, const RVec<float> eta, const RVec<float> pt, const RVec<float> phi) {
         RVec<double> electron_sf_weights = {1., 1., 1.};
         if (eta.empty()) {
             return electron_sf_weights;
@@ -742,37 +764,37 @@ RNode applyElectronRecoScaleFactors(std::unordered_map<std::string, correction::
         for (size_t i = 0; i < eta.size(); i++) {
             if (is_run2) {
                 if (pt[i] >= 20) {
-                    electron_sf_weights[0] *= correctionset->evaluate({egm_year, "sf",     "RecoAbove20", eta[i], pt[i]});
-                    electron_sf_weights[1] *= correctionset->evaluate({egm_year, "sfup",   "RecoAbove20", eta[i], pt[i]});
-                    electron_sf_weights[2] *= correctionset->evaluate({egm_year, "sfdown", "RecoAbove20", eta[i], pt[i]});
+                    electron_sf_weights[0] *= evalElectronSF(correctionset, egm_year, "sf", "RecoAbove20", eta[i], pt[i], phi[i]);
+                    electron_sf_weights[1] *= evalElectronSF(correctionset, egm_year, "sfup", "RecoAbove20", eta[i], pt[i], phi[i]);
+                    electron_sf_weights[2] *= evalElectronSF(correctionset, egm_year, "sfdown", "RecoAbove20", eta[i], pt[i], phi[i]);
                 } else {
                     const auto& low_pt = electronRecoLowPt.at(year);
                     float pt_to_pass = std::max(pt[i], low_pt.pt_min);
-                    electron_sf_weights[0] *= correctionset->evaluate({egm_year, "sf",     low_pt.working_point, eta[i], pt_to_pass});
-                    electron_sf_weights[1] *= correctionset->evaluate({egm_year, "sfup",   low_pt.working_point, eta[i], pt_to_pass});
-                    electron_sf_weights[2] *= correctionset->evaluate({egm_year, "sfdown", low_pt.working_point, eta[i], pt_to_pass});
+                    electron_sf_weights[0] *= evalElectronSF(correctionset, egm_year, "sf", low_pt.working_point, eta[i], pt_to_pass, phi[i]);
+                    electron_sf_weights[1] *= evalElectronSF(correctionset, egm_year, "sfup", low_pt.working_point, eta[i], pt_to_pass, phi[i]);
+                    electron_sf_weights[2] *= evalElectronSF(correctionset, egm_year, "sfdown", low_pt.working_point, eta[i], pt_to_pass, phi[i]);
                 }
             } else {
                 if (pt[i] >= 20 && pt[i] < 75) {
-                    electron_sf_weights[0] *= correctionset->evaluate({egm_year, "sf",     "Reco20to75", eta[i], pt[i]});
-                    electron_sf_weights[1] *= correctionset->evaluate({egm_year, "sfup",   "Reco20to75", eta[i], pt[i]});
-                    electron_sf_weights[2] *= correctionset->evaluate({egm_year, "sfdown", "Reco20to75", eta[i], pt[i]});
+                    electron_sf_weights[0] *= evalElectronSF(correctionset, egm_year, "sf", "Reco20to75", eta[i], pt[i], phi[i]);
+                    electron_sf_weights[1] *= evalElectronSF(correctionset, egm_year, "sfup", "Reco20to75", eta[i], pt[i], phi[i]);
+                    electron_sf_weights[2] *= evalElectronSF(correctionset, egm_year, "sfdown", "Reco20to75", eta[i], pt[i], phi[i]);
                 } else if (pt[i] >= 75) {
-                    electron_sf_weights[0] *= correctionset->evaluate({egm_year, "sf",     "RecoAbove75", eta[i], pt[i]});
-                    electron_sf_weights[1] *= correctionset->evaluate({egm_year, "sfup",   "RecoAbove75", eta[i], pt[i]});
-                    electron_sf_weights[2] *= correctionset->evaluate({egm_year, "sfdown", "RecoAbove75", eta[i], pt[i]});
+                    electron_sf_weights[0] *= evalElectronSF(correctionset, egm_year, "sf", "RecoAbove75", eta[i], pt[i], phi[i]);
+                    electron_sf_weights[1] *= evalElectronSF(correctionset, egm_year, "sfup", "RecoAbove75", eta[i], pt[i], phi[i]);
+                    electron_sf_weights[2] *= evalElectronSF(correctionset, egm_year, "sfdown", "RecoAbove75", eta[i], pt[i], phi[i]);
                 } else {
                     const auto& low_pt = electronRecoLowPt.at(year);
                     float pt_to_pass = std::max(pt[i], low_pt.pt_min);
-                    electron_sf_weights[0] *= correctionset->evaluate({egm_year, "sf",     low_pt.working_point, eta[i], pt_to_pass});
-                    electron_sf_weights[1] *= correctionset->evaluate({egm_year, "sfup",   low_pt.working_point, eta[i], pt_to_pass});
-                    electron_sf_weights[2] *= correctionset->evaluate({egm_year, "sfdown", low_pt.working_point, eta[i], pt_to_pass});
+                    electron_sf_weights[0] *= evalElectronSF(correctionset, egm_year, "sf", low_pt.working_point, eta[i], pt_to_pass, phi[i]);
+                    electron_sf_weights[1] *= evalElectronSF(correctionset, egm_year, "sfup", low_pt.working_point, eta[i], pt_to_pass, phi[i]);
+                    electron_sf_weights[2] *= evalElectronSF(correctionset, egm_year, "sfdown", low_pt.working_point, eta[i], pt_to_pass, phi[i]);
                 }
             }
         }
         return electron_sf_weights;
     };
-    return df.Define(output_name, eval_correction, {"year", eta_col, pt_col});
+    return df.Define(output_name, eval_correction, {"year", eta_col, pt_col, phi_col});
 }
 
 RNode applyElectronIDScaleFactors(std::unordered_map<std::string, correction::CorrectionSet> cset_electron, ElectronIDConfig config, std::string output_name, RNode df) {
@@ -781,7 +803,8 @@ RNode applyElectronIDScaleFactors(std::unordered_map<std::string, correction::Co
     // applyElectronMixedIDScaleFactors always takes config, and there is a single
     // implementation of the scale factor loop.
     return applyElectronMixedIDScaleFactors(cset_electron, config, config, output_name, df,
-                                            "_electronSel_SC_eta", "_electronSel_pt", "_electronSel_isLoose");
+                                            "_electronSel_SC_eta", "_electronSel_pt", "_electronSel_phi",
+                                            "_electronSel_isLoose");
 }
 
 RNode combineElectronScaleFactorWeightsByKey(RNode df, std::string output_name, std::vector<std::string> input_keys)
@@ -819,10 +842,12 @@ uncertainties are treated as fully correlated.
 RNode applyElectronMixedIDScaleFactors(std::unordered_map<std::string, correction::CorrectionSet> cset_electron,
                                        ElectronIDConfig config_pass, ElectronIDConfig config_fail,
                                        std::string output_name, RNode df,
-                                       std::string eta_col, std::string pt_col, std::string isPass_col) {
+                                       std::string eta_col, std::string pt_col, std::string phi_col,
+                                       std::string isPass_col) {
     auto eval_correction = [cset_electron, config_pass, config_fail, output_name] (std::string year,
                                                                       const RVec<float> eta,
                                                                       const RVec<float> pt,
+                                                                      const RVec<float> phi,
                                                                       const RVec<int> isPass) {
         RVec<double> electron_sf_weights = {1., 1., 1.};
         if (eta.empty()) {
@@ -842,7 +867,7 @@ RNode applyElectronMixedIDScaleFactors(std::unordered_map<std::string, correctio
         if (config_fail.correction_name_map.find(year) == config_fail.correction_name_map.end()) {
             return electron_sf_weights;
         }
-        if (eta.size() != pt.size() || eta.size() != isPass.size()) {
+        if (eta.size() != pt.size() || eta.size() != phi.size() || eta.size() != isPass.size()) {
             throw std::runtime_error("applyElectronMixedIDScaleFactors: input columns for '"
                                      + output_name + "' have mismatched lengths");
         }
@@ -855,13 +880,13 @@ RNode applyElectronMixedIDScaleFactors(std::unordered_map<std::string, correctio
             const bool passes = (isPass[i] != 0);
             const auto& cs = passes ? cs_pass : cs_fail;
             const std::string& wp = passes ? config_pass.working_point : config_fail.working_point;
-            electron_sf_weights[0] *= cs->evaluate({egm_year, "sf",     wp, eta[i], pt[i]});
-            electron_sf_weights[1] *= cs->evaluate({egm_year, "sfup",   wp, eta[i], pt[i]});
-            electron_sf_weights[2] *= cs->evaluate({egm_year, "sfdown", wp, eta[i], pt[i]});
+            electron_sf_weights[0] *= evalElectronSF(cs, egm_year, "sf",     wp, eta[i], pt[i], phi[i]);
+            electron_sf_weights[1] *= evalElectronSF(cs, egm_year, "sfup",   wp, eta[i], pt[i], phi[i]);
+            electron_sf_weights[2] *= evalElectronSF(cs, egm_year, "sfdown", wp, eta[i], pt[i], phi[i]);
         }
         return electron_sf_weights;
     };
-    return df.Define(output_name, eval_correction, {"year", eta_col, pt_col, isPass_col});
+    return df.Define(output_name, eval_correction, {"year", eta_col, pt_col, phi_col, isPass_col});
 }
 
 RNode applyElectronWorkingPointSFs(RNode df, bool isData, std::vector<std::string> wp_keys)
@@ -903,12 +928,12 @@ RNode applyElectronWorkingPointSFs(RNode df, bool isData, std::vector<std::strin
     }
     if (need_reco_all) {
         df = applyElectronRecoScaleFactors(electronScaleFactors, df, "_weight_electron_reco_all",
-                                           "_electronSelAll_SC_eta", "_electronSelAll_pt");
+                                           "_electronSelAll_SC_eta", "_electronSelAll_pt", "_electronSelAll_phi");
     }
     if (need_id_mixed) {
         df = applyElectronMixedIDScaleFactors(electronScaleFactors, electronID_loose, electronID_veto,
                                               "_weight_electron_id_mixed", df,
-                                              "_electronSelAll_SC_eta", "_electronSelAll_pt",
+                                              "_electronSelAll_SC_eta", "_electronSelAll_pt", "_electronSelAll_phi",
                                               "_electronSelAll_isLoose");
     }
 

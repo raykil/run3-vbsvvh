@@ -85,7 +85,8 @@ def btag_max_abs_eta(year):
     """Eta acceptance used by both production and the correction payload."""
     if year in ("2016preVFP", "2016postVFP"):
         return 2.4
-    if year in ("2017", "2018", "2024Prompt"):
+    if year in ("2017", "2018", "2022Re-recoBCD", "2022Re-recoE+PromptFG",
+                "2023PromptC", "2023PromptD", "2024Prompt"):
         return 2.5
     raise ValueError(f"Unsupported b-tag efficiency year: {year}")
 
