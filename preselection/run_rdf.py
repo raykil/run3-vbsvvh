@@ -306,7 +306,7 @@ def main():
             elif args.mode == "condor":
                 dry_run_flag = " --dry-run" if args.dry_run else ""
                 ncores_flag = f" -j {args.n_cores}" if args.n_cores else ""
-                command = f"python3 condor/submit.py -c {merged_json_name} -a {chan_name} --run_number {args.run} --output-name run{args.run}_{chan_name.removeprefix('2lep_')} --files-per-job {args.files_per_job}{ncores_flag}{hlt_flag}{systs_flag}{jetveto_flag}{btag_eff_flag}{skip_btag_sf_flag}{sample_flag}{dry_run_flag}"
+                command = f"python3 condor/submit.py -c {merged_json_name} -a {chan_name} --run_number {args.run} --output-base file://{os.path.abspath(args.outpath)} --output-name run{args.run}_{chan_name.removeprefix('2lep_')} --files-per-job {args.files_per_job}{ncores_flag}{hlt_flag}{systs_flag}{jetveto_flag}{btag_eff_flag}{skip_btag_sf_flag}{sample_flag}{dry_run_flag}"
                 print(f"  -> Running command \"{command}\"...\n")
                 subprocess.run(command, shell=True, check=True)
             elif args.mode == "slurm":

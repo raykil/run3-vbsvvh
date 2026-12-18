@@ -1,18 +1,9 @@
 from PlotterTools import *
-from glob import glob
 from datetime import datetime
 from subprocess import run
 import json
 
 scriptPath = os.path.dirname(os.path.abspath(__file__))
-
-def LoadEvents(path, include=['*'], exclude=[], columns=None):
-    """Removes overlap events on the fly."""
-    included = {f for p in include for f in glob(f"{path}/{p}.parq")}
-    excluded = {f for p in exclude for f in glob(f"{path}/{p}.parq")}
-    names = {os.path.basename(f).removesuffix('.parq'): f for f in sorted(included - excluded)}
-    event_dict = {name: ak.from_parquet(f, columns=columns) for name, f in names.items() if SHORT_TO_FULL[name] not in chooseOverlaps()}
-    return event_dict
 
 def makeHistogram(events, variable, binEdges, power=1):
     clipped_var = np.clip(events[variable], binEdges[0], binEdges[-1])
@@ -31,15 +22,16 @@ if __name__ == "__main__":
     parser = ArgumentParser(description='Kinematics distribution plotter for preselection & training.')
     parser.add_argument('-c', '--channel', type=str, default='run2_1FJ', choices=['run2_1FJ', 'run2_2FJ', 'run3_1FJ', 'run3_2FJ'])
     parser.add_argument('-v', '--variable', type=str, default='vbs_score', help='x-axis variable (RDF branch).')
-    parser.add_argument('-s', '--selections', type=str, default='presel_nom', choices=['presel_nom', 'training', 'B', 'C', 'D'], help='Cuts on top of the nominal channel cut; B/C/D = training cuts + ABCD region (A stays blind).')
+    parser.add_argument('-s', '--selections', type=str, default='presel_nom', choices=['presel_nom', 'training', 'B', 'C', 'D', 'OSSF'], help='Cuts on top of the nominal channel cut; B/C/D = training cuts + ABCD region (A stays blind).')
     parser.add_argument('-d', '--draw'    , action="store_true", help='If True, runs hist_plotter.py to plot the json.')
     args = parser.parse_args()
 
     # ── Load samples ─────────────────────────────────────────────────────────
-    samplePath = f"/groups/cjessop/users/jkil/HVV_2L_RDF_parq/{args.channel}"
-    varsToLoad = [args.variable, 'weight', 'passes_2lep_nom', 'FJ1_Hbb', 'FJ2_Hbb', 'njet', 'vbs_score', 'ABCDscore_*']
+    samplePath = f"{RDFparqPath}/{args.channel}"
+    varsToLoad = [args.variable, 'weight', 'passes_2lep_nom', 'FJ1_Hbb', 'FJ2_Hbb', 'njet', 'vbs_score', 'ABCDscore_*', 'LHE_*', 'L?_charge', 'L?_isMuon']
     DATA = LoadEvents(samplePath, include=['*_Run20*'], columns=varsToLoad)
     BKGS = LoadEvents(samplePath, exclude=['*_Run20*', 'VBS*H_*'], columns=varsToLoad)
+    BKGS = removeDYstitchOverlap(BKGS) # needs DY_M-50 'C' in chooseOverlaps; to disable, comment out and set 'B'
     SIGS = LoadEvents(samplePath, include=['VBS*H_*'], columns=varsToLoad)
 
     # ── Common cuts ──────────────────────────────────────────────────────────
@@ -62,6 +54,10 @@ if __name__ == "__main__":
         DATA, BKGS, SIGS = DoCut(WeightCut)
         DATA, BKGS, SIGS = DoCut(HbbScoreCut)
         DATA, BKGS, SIGS = DoCut(lambda events: ABCDregionCut(events, args.selections, abcd_thld, vbs_thld, benchmark))
+
+    elif args.selections=='OSSF':
+        OSSFCut = lambda events: events[(events.L1_charge != events.L2_charge) & (events.L1_isMuon == events.L2_isMuon)]
+        DATA, BKGS, SIGS = DoCut(OSSFCut)
 
     # ── Make histograms ──────────────────────────────────────────────────────
     BGBG = CategorizeSamples(BKGS)

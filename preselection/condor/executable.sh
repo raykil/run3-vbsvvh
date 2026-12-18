@@ -6,7 +6,7 @@
 #   $1 - USER
 #   $2 - N_CPUS
 #   $3 - CONFIG_FILE (just filename, not full path)
-#   $4 - JOB_OUTPUT_NAME
+#   $4 - JOB_OUTPUT_NAME (full stage-out dir, e.g. file:///groups/cjessop/users/$USER/HVV_2L_RDF/run3_1FJ)
 #   $5 - ANALYSIS
 #   $6 - RUN_NUMBER
 #   $7 - SAMPLE_NAME
@@ -27,7 +27,6 @@ EXTRA_FLAGS="$@"
 # Constants
 OUTPUTDIR="output"
 OUTPUTFILE="output"
-OUTPUT_XRD="file:///groups/cjessop/users/$USER/HVV_2L_RDF"
 CMSSW_VERSION='CMSSW_16_1_0_pre2'
 MAX_RETRIES=5
 SLEEP_DURATION="1m"
@@ -354,9 +353,9 @@ fi
 echo ""
 echo "=== Staging out results ==="
 
-# Stage out to: OUTPUT_XRD/JOB_OUTPUT_NAME/SAMPLE_NAME/output_JOB_IDX.root
+# Stage out to: JOB_OUTPUT_NAME/SAMPLE_NAME/output_JOB_IDX.root
 COPY_SRC="file://$(pwd)/$OUTPUT_ROOT_FILE"
-COPY_DEST="${OUTPUT_XRD}/${JOB_OUTPUT_NAME}/${SAMPLE_NAME}/output_${JOB_IDX}.root"
+COPY_DEST="${JOB_OUTPUT_NAME}/${SAMPLE_NAME}/output_${JOB_IDX}.root"
 
 echo "Copying: ${COPY_SRC} -> ${COPY_DEST}"
 stageout "$COPY_SRC" "$COPY_DEST"
@@ -442,7 +441,7 @@ fi
 # Stage out cutflow file if it exists
 if [ -f "$OUTPUTDIR/${OUTPUTFILE}_cutflow.txt" ]; then
     COPY_SRC="file://$(pwd)/$OUTPUTDIR/${OUTPUTFILE}_cutflow.txt"
-    COPY_DEST="${OUTPUT_XRD}/${JOB_OUTPUT_NAME}/${SAMPLE_NAME}/output_${JOB_IDX}_cutflow.txt"
+    COPY_DEST="${JOB_OUTPUT_NAME}/${SAMPLE_NAME}/output_${JOB_IDX}_cutflow.txt"
     echo "Copying cutflow: ${COPY_SRC} -> ${COPY_DEST}"
     stageout "$COPY_SRC" "$COPY_DEST"
 fi

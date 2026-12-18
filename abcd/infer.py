@@ -1,11 +1,11 @@
 """
-Assigns the ABCDNet score of each benchmark model to every event (sig, bkg and data) in PARQ_PATH/{tag}/*.parq,
+Assigns the ABCDNet score of each benchmark model to every event (sig, bkg and data) in RDFparqPath/{tag}/*.parq,
 and writes them back into the same parquet as ABCDscore_{signal}.
 """
 
-import glob
 from TrainingTools import *
-from makeDataset_parq import log_transform, PARQ_PATH
+from makeDataset_parq import log_transform
+from functions import *
 
 SIGNALS = ["c2v1p0_c3_1p0", "c2v1p0_c3_10p0", "c2v1p5_c3_1p0"]
 
@@ -40,7 +40,7 @@ if __name__=="__main__":
     scriptPath = os.path.dirname(os.path.abspath(__file__))
     models = {signal: loadModel(f"{scriptPath}/models/{signal}/{run}_2L_{nFJ}_best_model.pt") for signal in SIGNALS}
 
-    for path in sorted(glob.glob(f"{PARQ_PATH}/{args.tag}/*.parq")):
+    for path in sorted(glob(f"{RDFparqPath}/{args.tag}/*.parq")):
         ak.to_parquet_row_groups(ScoredRowGroups(path, models), f"{path}.tmp")
         os.replace(f"{path}.tmp", path) # an interrupted write never corrupts the original parquet
         print(f"\033[1;32mSaved ABCDscore_* into {path}\033[0m", flush=True)

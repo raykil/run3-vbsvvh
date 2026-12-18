@@ -61,12 +61,12 @@ class JobManifest:
             "jobs": {}
         }
 
-    def set_metadata(self, config: str, analysis: str, run_number: int, user: str, output_name: str):
+    def set_metadata(self, config: str, analysis: str, run_number: int, output_name: str):
         """Set task-level metadata."""
         self.data["config"] = config
         self.data["analysis"] = analysis
         self.data["run_number"] = run_number
-        self.data["output_base"] = OUTPUT_XRD.format(user=user) + "/" + output_name
+        self.data["output_base"] = output_name
 
     def add_job(
         self,
@@ -157,8 +157,10 @@ Examples:
                         help="Run number (2 or 3)")
     parser.add_argument("-t", "--tag", default="",
                         help="Optional tag for output directory naming")
+    parser.add_argument("--output-base", default=OUTPUT_XRD,
+                        help=f"Stage-out base directory (default: {OUTPUT_XRD})")
     parser.add_argument("--output-name", default=None,
-                        help="Output directory under OUTPUT_XRD; submissions sharing it write to one place (default: task name)")
+                        help="Output directory under --output-base; submissions sharing it write to one place (default: task name)")
     parser.add_argument("-j", "--ncpus", type=int, default=DEFAULT_NCPUS,
                         help=f"Number of CPUs per job (default: {DEFAULT_NCPUS})")
     parser.add_argument("-m", "--memory", default=DEFAULT_MEMORY,
@@ -679,7 +681,7 @@ def main():
     job_name = f"{config_basename}_{args.analysis}"
     if args.tag:
         job_name = f"{job_name}_{args.tag}"
-    args.output_name = args.output_name or job_name
+    args.output_name = f"{args.output_base.format(user=user)}/{args.output_name or job_name}" # full stage-out dir, passed to executable.sh as $4
 
     # Create task directory
     task_dir = preselection_dir / "condor" / CONDOR_OUTPUT_DIR / job_name
@@ -692,7 +694,7 @@ def main():
 
     # Initialize job manifest
     manifest = JobManifest(task_dir)
-    manifest.set_metadata(args.config, args.analysis, args.run_number, user, args.output_name)
+    manifest.set_metadata(args.config, args.analysis, args.run_number, args.output_name)
 
     print(f"\n{'='*60}")
     print(f"Condor Job Submission for run3-vbsvvh")
@@ -840,7 +842,7 @@ def main():
     print(f"{'='*60}")
     print(f"\nManifest saved to: {task_dir}/manifest.json")
     print(f"Job logs will be in each job's directory under: {task_dir}/")
-    print(f"Output will be staged to: {OUTPUT_XRD.format(user=user)}/{args.output_name}/")
+    print(f"Output will be staged to: {args.output_name}/")
     print(f"\nTo check status:")
     print(f"  python condor/status.py --task {job_name}")
 

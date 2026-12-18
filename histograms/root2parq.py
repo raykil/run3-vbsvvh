@@ -1,36 +1,33 @@
 """
 Skimmed ROOT files in /groups/cjessop/users/jkil/HVV_2L_RDF/run*_*FJ/{longname}/output_*.root takes long time to load.
-This script takes multiple ROOT file per dataset into one parquet file, and save in /groups/cjessop/users/jkil/HVV_2L_RDF_parq/run*_*FJ/{shortname}.parq.
+This script takes multiple ROOT file per dataset into one parquet file, and save in RDFparqPath/run*_*FJ/{shortname}.parq.
 
 To run on condorfe:
 ssh condorfe
 cd ~/run3-vbsvvh/histograms && conda activate hvv
 for ch in run2_1FJ run2_2FJ run3_1FJ run3_2FJ; do python root2parq.py -m condor -c $ch -f; [ $ch != run3_2FJ ] && sleep 5; done
 """
-import os, sys, glob
-from argparse import ArgumentParser
+import os, sys
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from subprocess import run
-import awkward as ak
-import numpy as np
 import uproot
-from PlotterTools import SHORT_TO_FULL
+sys.path.insert(0, f"{os.path.dirname(os.path.abspath(__file__))}/..")
+from functions import *
 
 RDF_PATH  = "/groups/cjessop/users/jkil/HVV_2L_RDF"
-PARQ_PATH = "/groups/cjessop/users/jkil/HVV_2L_RDF_parq"
-FULL_TO_SHORT = {full: short for short, full in SHORT_TO_FULL.items()}
 branches_to_load = [
     'weight', 'passes_2lep_?FJ_nom', 'njet', 'nLep_Sel',
-    'lepton_pt', 'lepton_eta', 'lepton_phi', 'lepton_mass',
-    'electron_pt', 'electron_cutBased', 'muon_pt', # makeDataset.LooseLeptons
+    'lepton_pt', 'lepton_eta', 'lepton_phi', 'lepton_mass', 'lepton_charge',
+    'electron_pt', 'electron_cutBased', 'muon_pt',
     'met_pt', 'met_phi',
     'fatjet_pt', 'fatjet_eta', 'fatjet_phi', 'fatjet_massGloParT3', 'fatjet_msoftdrop', 'fatjet_tau1', 'fatjet_tau2',
     'fatjet_Hbb', 'ht_fatjets',
-    'vbs_score', 'vbs_mjj', 'vbs_detajj', 'vbs_jet1_idx', 'vbs_jet2_idx', 'jet_pt', 'jet_eta', 'jet_jetId', # makeDataset.VBFCut
-    'jet_phi', 'jet_mass', # VBSJ1/VBSJ2 kinematics
-    'jet_isMediumBTag', # CalcDerivedVars
+    'vbs_score', 'vbs_mjj', 'vbs_detajj', 'vbs_jet1_idx', 'vbs_jet2_idx', 'jet_pt', 'jet_eta', 'jet_jetId',
+    'jet_phi', 'jet_mass',
+    'jet_isMediumBTag',
+    'LHE_HT', 'LHE_Vpt', 'LHE_NpNLO', # for DY stitching
 ]
 
 def MergedChunks(files, max_bytes=5e8):
@@ -47,6 +44,7 @@ def CalcDerivedVars(chunk, L1, L2):
     dEta, dPhi = L1.eta - L2.eta, abs((L1.phi - L2.phi + np.pi) % (2 * np.pi) - np.pi)
     return {
         'nbjet': ak.sum(chunk.jet_isMediumBTag, axis=1), # same as VBSVVH's: jet_* is already cleaned against fatjets
+        'ht_jetCent': ak.sum(chunk.jet_pt[abs(chunk.jet_eta) < 2.5], axis=1),
         'dilep_dR': np.hypot(dEta, dPhi),
         'dilep_dphi': dPhi,
         'dilep_mass': np.sqrt(2 * L1.pt * L2.pt * (np.cosh(dEta) - np.cos(dPhi))), # massless: lepton_mass is rounding noise for Run 2 electrons
@@ -57,7 +55,8 @@ def Flatten(chunk):
     collection = lambda prefix: ak.zip({f.removeprefix(prefix): chunk[f] for f in chunk.fields if f.startswith(prefix)})
     ptOrder = ak.argsort(ak.concatenate([chunk.electron_pt, chunk.muon_pt], axis=1), ascending=False)
     isLoose = ak.concatenate([chunk.electron_cutBased >= 2, chunk.muon_pt > 0], axis=1)[ptOrder] # lepton_* = pT-sorted veto e + loose mu; keep the loose ones nLep_Sel counts
-    
+    chunk['lepton_isMuon'] = ak.concatenate([chunk.electron_pt < 0, chunk.muon_pt > 0], axis=1)[ptOrder]
+
     leptons = ak.pad_none(collection('lepton_')[isLoose], 2)
     fatjets = ak.pad_none(collection('fatjet_'), 2)
     jets    = collection('jet_')
@@ -75,7 +74,7 @@ def Flatten(chunk):
     return ak.zip(flatBranches)
 
 def Convert(sampleDir, outPath):
-    files = sorted(glob.glob(f"{sampleDir}/*.root"))
+    files = sorted(glob(f"{sampleDir}/*.root"))
     ak.to_parquet_row_groups(map(Flatten, MergedChunks(files)), f"{outPath}.tmp")
     os.replace(f"{outPath}.tmp", outPath) # an interrupted write never leaves a complete-looking parquet
     src, dst = Path(sampleDir), Path(outPath)
@@ -119,7 +118,7 @@ if __name__ == "__main__":
     parser = ArgumentParser(description='Merge the RDF output ROOT files of each sample into one parquet.')
     parser.add_argument('-m', '--mode'    , type=str, default='local', choices=['local', 'condor'], help='condor: one job per sample on condorfe opportunistic resources.')
     parser.add_argument('-c', '--channels', type=str, nargs='+', default=['run2_1FJ', 'run2_2FJ', 'run3_1FJ', 'run3_2FJ'])
-    parser.add_argument('-o', '--outdir'  , type=str, default=PARQ_PATH)
+    parser.add_argument('-o', '--outdir'  , type=str, default=RDFparqPath)
     parser.add_argument('-l', '--limit'   , type=int, default=None, help='Convert only the first N samples (for testing).')
     parser.add_argument('-f', '--force'   , action='store_true', help='If True, overwrites existing parquets. Default: skip them.')
     parser.add_argument('-j', '--jobs'    , type=int, default=1, help='local: number of samples converted in parallel.')

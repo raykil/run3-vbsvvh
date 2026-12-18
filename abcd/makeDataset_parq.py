@@ -9,8 +9,7 @@ import pandas as pd
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "histograms"))
-from functions import chooseOverlaps
-from root2parq import PARQ_PATH, FULL_TO_SHORT
+from functions import chooseOverlaps, removeDYstitchOverlap, FULL_TO_SHORT, RDFparqPath
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler
 warnings.filterwarnings("ignore", message=".*reduce_op.*")
@@ -105,9 +104,11 @@ def LoadEvents(paths, features, label):
     passFlag = "passes_2lep_nom"
     arrays, samples = [], {}
     for file_idx, (name, path) in enumerate(paths.items()):
-        arr = ak.from_parquet(path, columns=features + [passFlag])
-        assert len(arr.fields) == len(features) + 1, f"{path} lacks {set(features) - set(arr.fields)}" # from_parquet silently skips missing columns
+        required = features + [passFlag]
+        arr = ak.from_parquet(path, columns=required + ["LHE_HT", "LHE_Vpt", "LHE_NpNLO"]) # only DY parqs carry LHE_*
+        assert set(required) <= set(arr.fields), f"{path} lacks {set(required) - set(arr.fields)}" # from_parquet silently skips missing columns
         # arr = LooseLeptons(arr, ak.from_parquet(path, columns=LEPTON_ID_BRANCHES))
+        arr = removeDYstitchOverlap({FULL_TO_SHORT[name]: arr})[FULL_TO_SHORT[name]][required] # [required] drops LHE_* so all samples share one schema
         arr["file_idx"] = file_idx
         arr["proc_idx"] = samples.setdefault(name, len(samples)) # increments per sample (e.g. DY=0, ttbar=1)
         arrays.append(arr)
@@ -231,7 +232,7 @@ if __name__ == "__main__":
     VarsToLoad = TrainingFeatures + [constraint] + input_for_derivedVars + cfg.get("extra_vars", [])
     VarsToLoad = list(dict.fromkeys(f for f in VarsToLoad if f not in DerivedVars))
     new_load_start = time.time()
-    parq_dir  = f"{PARQ_PATH}/{Path(cfg['local_base_path']).name}" # e.g. run2_1FJ
+    parq_dir  = f"{RDFparqPath}/{Path(cfg['local_base_path']).name}" # e.g. run2_1FJ
     sig_paths = local_paths_from_json(cfg["sample_json"], parq_dir, "sig", args.signal)
     bkg_paths = local_paths_from_json(cfg["sample_json"], parq_dir, "bkg")
     sig_events, sig_procs = LoadEvents(sig_paths, VarsToLoad, 1)
